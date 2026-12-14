@@ -1,23 +1,23 @@
 # E-commerce Sales Insights
 
-> Analyse de 30 000 commandes e-commerce avec Python, tableau de bord Power BI et modèle de machine learning pour prédire les commandes à forte valeur.
+> Analyse exploratoire de 30 000 commandes e-commerce avec Python (Pandas, Matplotlib, Seaborn) et tableau de bord interactif Power BI.
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Analysis-150458)
 ![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-yellow)
-![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-orange)
 ![Status](https://img.shields.io/badge/Statut-En%20cours-lightgrey)
 
 ---
 
 ## 1. Contexte et objectif
 
-Ce projet est mon **premier projet de Data Science**. Il simule le travail d'un analyste de données dans une boutique en ligne : comprendre ce qui se vend, à qui, comment, puis aider à prendre de meilleures décisions.
+Ce projet est un **projet de Data Analyse**. Il simule le travail d'un analyste de données dans une boutique en ligne : comprendre ce qui se vend, à qui, par quel canal, et aider à prendre de meilleures décisions commerciales et logistiques.
 
 **Questions auxquelles le projet répond :**
-1. Quelles sont les tendances de ventes et de rentabilité dans le temps ?
-2. Quelles catégories de produits, régions ou canaux rapportent le plus ?
-3. Quels facteurs influencent la valeur d'une commande (remises, livraison, paiement, retours...) ?
-4. Peut-on **prédire** à l'avance si une commande sera à forte valeur ?
+1. Quelles sont les tendances de ventes et de rentabilité dans le temps (`2023`–`2026`) ?
+2. Quelles catégories de produits, marques, pays ou canaux d'acquisition rapportent le plus ?
+3. Quel est l'impact des remises, des coupons et des délais de livraison sur la marge et la satisfaction client ?
+4. Quels facteurs expliquent les retours de commandes et quel est leur coût financier ?
 
 ---
 
@@ -27,14 +27,13 @@ Ce projet est mon **premier projet de Data Science**. Il simule le travail d'un 
 |---|---|
 | Nom | E-commerce Orders Dataset 2026 |
 | Source | [Kaggle](https://www.kaggle.com/datasets/mmumairkhattak/e-commerce-orders-dataset-2026-scra) |
-| Taille | 30 000 commandes, 41 variables |
+| Taille | 30 000 commandes, 41 variables (42 après nettoyage avec `Gross_Amount`) |
 | Contenu | Clients, produits, prix, paiements, livraison, retours, rentabilité |
 | Licence | MIT |
-| Cible de classification | `High_Value_Order` (commande appartenant au segment le plus rentable) |
 
-> **Note :** les données sont "inspirées de transactions réelles" selon leur auteur. Les conclusions de ce projet sont donc à voir comme un exercice d'apprentissage, pas comme des résultats applicables à un vrai magasin.
+> **Note :** les données sont « inspirées de transactions réelles » selon leur auteur. Les conclusions de ce projet sont donc à voir comme un exercice d'apprentissage, pas comme des résultats applicables à un vrai magasin.
 
-Le dictionnaire des 41 variables est dans `data/raw/data_dictionary.csv`.
+Le dictionnaire des 41 variables brutes est dans `data/raw/data_dictionary.csv`.
 
 ---
 
@@ -42,30 +41,30 @@ Le dictionnaire des 41 variables est dans `data/raw/data_dictionary.csv`.
 
 | Étape | Outils |
 |---|---|
-| Nettoyage et analyse | Python, Pandas, NumPy |
-| Visualisations Python | Matplotlib, Seaborn |
+| Exploration et nettoyage | Python, Pandas, NumPy |
+| Analyse et visualisations | Matplotlib, Seaborn |
 | Tableau de bord | Power BI Desktop |
-| Machine learning | Scikit-learn |
-| Environnement | PyCharm, Jupyter Notebook, venv |
+| Environnement | Jupyter Notebook, venv |
 
 ---
 
 ## 4. Structure du projet
 
 ```
-ecommerce-sales-insights/
+new-taf/
 ├── data/
 │   ├── raw/                     # Données brutes (jamais modifiées)
-│   └── processed/               # Données nettoyées
+│   └── processed/               # Données nettoyées (commandes_nettoyees.csv)
 ├── notebooks/
-│   ├── figures/                 # Graphiques exportés
-│   ├── 01_exploration_nettoyage.ipynb
-│   ├── 02_analyse_eda.ipynb
-│   └── 03_modele_ml.ipynb
+│   ├── figures/                 # Graphiques exportés (.png)
+│   ├── 01_exploration.ipynb     # Découverte et audit qualité
+│   ├── nettoyage.ipynb          # Nettoyage et export vers data/processed/
+│   └── 02_analyse_eda.ipynb     # Analyse exploratoire (EDA) et visuels
 ├── powerbi/
-│   └── dashboard_ventes.pbix
+│   └── dashboard_ventes.pbix    # Tableau de bord interactif (à venir)
 ├── reports/
-│   └── conclusion.md
+│   └── conclusion.md            # Synthèse et recommandations (à venir)
+├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
@@ -73,69 +72,60 @@ ecommerce-sales-insights/
 **Flux des données :**
 
 ```
-raw/ → nettoyage (notebook 01) → processed/ ─┬→ analyse (notebook 02)
-                                              ├→ dashboard Power BI
-                                              └→ modèle ML (notebook 03)
+data/raw/ → 01_exploration.ipynb → nettoyage.ipynb → data/processed/commandes_nettoyees.csv
+                                                                 │
+                                        ┌────────────────────────┴────────────────────────┐
+                                        ▼                                                 ▼
+                            02_analyse_eda.ipynb                               tableau de bord Power BI
+                            (+ figures/*.png)                                  & rapport (conclusion.md)
 ```
 
 ---
 
 ## 5. Méthodologie
 
-### Étape 1 : exploration et nettoyage (`01_exploration_nettoyage.ipynb`)
-- Découverte du dataset : dimensions, types de colonnes, dictionnaire des données
-- Contrôle qualité : valeurs manquantes, doublons, valeurs aberrantes
-- Conversion des types (dates, catégories)
-- Export du fichier nettoyé dans `data/processed/`
+### Étape 1 : exploration (`notebooks/01_exploration.ipynb`)
+- Découverte du dataset : dimensions (`30 000 × 41`), types de colonnes, dictionnaire des données
+- Contrôle qualité : vérification des valeurs manquantes (`0`), doublons (`0`) et cohérence métier (`Order_Amount`, `Returned`)
+- Statistiques descriptives univariées
 
-### Étape 2 : analyse exploratoire (`02_analyse_eda.ipynb`)
-- Statistiques descriptives
-- Évolution des ventes et du profit dans le temps
-- Comparaisons par catégorie, région, canal, mode de paiement
-- Étude des corrélations entre variables
-- Analyse des retours et de leur impact sur la rentabilité
+### Étape 2 : nettoyage (`notebooks/nettoyage.ipynb`)
+- Nettoyage des espaces superflus dans les colonnes texte
+- Conversion de `Order_Date` au format `datetime` et contrôle de cohérence temporelle
+- Création de `Gross_Amount` (`Unit_Price × Quantity`)
+- Export du fichier propre dans `data/processed/commandes_nettoyees.csv`
 
-### Étape 3 : tableau de bord Power BI (`powerbi/`)
+### Étape 3 : analyse exploratoire (`notebooks/02_analyse_eda.ipynb`)
+- Indicateurs clés (KPIs) : chiffre d'affaires, profit, panier moyen, marge moyenne, taux de retour, note client
+- Tendances mensuelles et saisonnalité (`2023`–`2026`, `Season`, `Holiday_Season`)
+- Comparaisons par catégorie, sous-catégorie, marque, pays, segment client et canal d'acquisition
+- Impact des remises et des délais de livraison sur la marge et les notes clients
+- Analyse approfondie des retours et matrice de corrélation
+- Export des graphiques dans `notebooks/figures/`
+
+### Étape 4 : tableau de bord Power BI (`powerbi/`)
 - Indicateurs clés (KPI) : chiffre d'affaires, profit, nombre de commandes, panier moyen, taux de retour
-- Graphiques d'évolution et de répartition
-- Filtres interactifs (période, catégorie, région...)
-
-### Étape 4 : modèle de machine learning (`03_modele_ml.ipynb`)
-- **Problème :** classification binaire, prédire `High_Value_Order`
-- Séparation entraînement / test
-- Préparation des variables (encodage des catégories, mise à l'échelle si nécessaire)
-- Modèles comparés : régression logistique, arbre de décision, random forest
-- Évaluation : accuracy, précision, rappel, F1-score, matrice de confusion
-- Analyse de l'importance des variables
+- Graphiques d'évolution, de répartition et carte géographique
+- Filtres interactifs (période, catégorie, région, segment client...)
 
 ### Étape 5 : conclusion (`reports/conclusion.md`)
-- Synthèse des résultats
-- Recommandations
+- Synthèse des résultats chiffrés
+- Recommandations business
 - Limites et pistes d'amélioration
 
 ---
 
 ## 6. Résultats
 
-> *Cette section sera complétée à la fin du projet avec les vrais chiffres, sans rien inventer.*
+> *Cette section sera complétée après l'exécution complète de l'EDA et la création du dashboard Power BI.*
 
 ### Insights principaux
-- [À compléter après l'analyse]
-- [À compléter après l'analyse]
-- [À compléter après l'analyse]
+- [À compléter après exécution de `02_analyse_eda.ipynb`]
+- [À compléter après exécution de `02_analyse_eda.ipynb`]
+- [À compléter après exécution de `02_analyse_eda.ipynb`]
 
 ### Tableau de bord
 ![Dashboard](notebooks/figures/dashboard_apercu.png)
-
-### Performance du modèle
-
-| Modèle | Accuracy | Précision | Rappel | F1-score |
-|---|---|---|---|---|
-| Régression logistique | [à compléter] | [à compléter] | [à compléter] | [à compléter] |
-| Arbre de décision | [à compléter] | [à compléter] | [à compléter] | [à compléter] |
-| Random forest | [à compléter] | [à compléter] | [à compléter] | [à compléter] |
-
-**Variables les plus influentes :** [à compléter]
 
 ---
 
@@ -148,15 +138,12 @@ raw/ → nettoyage (notebook 01) → processed/ ─┬→ analyse (notebook 02)
 ## 8. Limites
 
 - Dataset de 30 000 lignes, d'origine simulée ou inspirée du réel : les résultats ne se généralisent pas à une vraie entreprise.
-- Modèles de base, sans optimisation poussée des hyperparamètres.
-- Pas de données externes (saisonnalité, concurrence, marketing).
+- Pas de données externes (concurrence, coûts marketing réels, stocks).
 
 ## 9. Pistes d'amélioration
-- Tester d'autres modèles (gradient boosting, XGBoost)
-- Optimiser les hyperparamètres (validation croisée, grid search)
-- Ajouter la prédiction des retours de commandes
-- Segmenter les clients (RFM, clustering)
-- Déployer une petite application de démonstration (Streamlit)
+- Ajouter une segmentation client (analyse RFM)
+- Construire une application interactive de reporting (Streamlit)
+- Enrichir le projet plus tard avec des modèles prédictifs (risque de retour, prévision des ventes)
 
 ---
 
@@ -168,9 +155,9 @@ git clone https://github.com/<votre-nom-utilisateur>/ecommerce-sales-insights.gi
 cd ecommerce-sales-insights
 
 # 2. Créer et activer l'environnement virtuel
-python -m venv .venv
+python -m venv .env
 .env\Scripts\activate          # Windows
-# source .venv/bin/activate     # macOS / Linux
+# source .env/bin/activate     # macOS / Linux
 
 # 3. Installer les dépendances
 pip install -r requirements.txt
@@ -178,7 +165,8 @@ pip install -r requirements.txt
 # 4. Télécharger le dataset depuis Kaggle
 #    et placer les fichiers CSV dans data/raw/
 
-# 5. Lancer Jupyter et exécuter les notebooks dans l'ordre 01 → 02 → 03
+# 5. Lancer Jupyter et exécuter les notebooks dans l'ordre :
+#    01_exploration.ipynb → nettoyage.ipynb → 02_analyse_eda.ipynb
 jupyter notebook
 ```
 
@@ -187,11 +175,11 @@ Pour le tableau de bord, ouvrir `powerbi/dashboard_ventes.pbix` avec **Power BI 
 ---
 
 ## 11. Ce que j'ai appris
-- Nettoyer et préparer un jeu de données de A à Z
-- Mener une analyse exploratoire et interpréter les résultats
-- Construire un tableau de bord Power BI
-- Entraîner, évaluer et comparer des modèles de machine learning
-- Organiser un projet de manière professionnelle et reproductible
+- Explorer, auditer et nettoyer un jeu de données de A à Z
+- Mener une analyse exploratoire (EDA) et créer des visualisations claires avec Python
+- Construire un tableau de bord interactif dans Power BI
+- Formuler des recommandations business à partir de données
+- Structurer un projet de Data Analyse de manière propre et reproductible
 
 ---
 
